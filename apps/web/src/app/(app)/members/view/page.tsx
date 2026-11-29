@@ -1,8 +1,8 @@
 "use client";
 import { ArrowLeft, CalendarCheck2, Flame, Mail, Pencil, Phone, Receipt, RefreshCw, Snowflake, UserCog, Wallet, Undo2, BellRing, History } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { use, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 import { QrImage, useRotatingToken } from "@/components/MemberQr";
 import { CheckInModal, CollectPaymentModal, FreezeModal, MemberFormModal, methodLabel, RefundModal, RenewModal, StatusModal } from "@/components/modals";
 import { Avatar, Badge, EmptyState, JobBadge, MemberStatusBadge, PhaseBadge, Tabs } from "@/components/ui";
@@ -11,6 +11,7 @@ import { activeFreeze, attendanceStreak, effectiveEnd, formatPhone, membershipBa
 import { formatMoney } from "@/lib/money";
 import { useGym } from "@/lib/store";
 import type { Payment } from "@/lib/types";
+import { receiptHref } from "@/lib/routes";
 
 type Tab = "overview" | "memberships" | "payments" | "attendance" | "notifications" | "activity";
 type ModalState =
@@ -20,8 +21,16 @@ type ModalState =
   | { kind: "refund"; payment: Payment }
   | null;
 
-export default function MemberDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function MemberDetailPage() {
+  return (
+    <Suspense>
+      <MemberDetail />
+    </Suspense>
+  );
+}
+
+function MemberDetail() {
+  const id = useSearchParams().get("id") ?? "";
   const { tenant, gym, snapshots, today, can, db } = useGym();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("overview");
@@ -218,7 +227,7 @@ export default function MemberDetailPage({ params }: { params: Promise<{ id: str
                         <td>{methodLabel(p.method)}{p.reference && <div className="xs muted">{p.reference}</div>}</td>
                         <td className="r num">{formatMoney(p.amount, gym.currency)}{refunded > 0 && <div className="xs" style={{ color: "var(--crit)" }}>−{formatMoney(refunded, gym.currency)} refunded</div>}</td>
                         <td className="r nowrap">
-                          <Link className="btn btn-ghost btn-sm" href={`/receipt/${p.id}`} target="_blank"><Receipt size={14} /> Receipt</Link>
+                          <Link className="btn btn-ghost btn-sm" href={receiptHref(p.id)} target="_blank"><Receipt size={14} /> Receipt</Link>
                           {can("payments:refund") && refunded < p.amount && <button className="btn btn-ghost btn-sm" onClick={() => setModal({ kind: "refund", payment: p })}><Undo2 size={14} /> Refund</button>}
                         </td>
                       </tr>

@@ -11,6 +11,7 @@ import { formatMoney, formatMoneyCompact } from "@/lib/money";
 import { collectionsByDay, downloadCsv, sumRange } from "@/lib/selectors";
 import { useGym } from "@/lib/store";
 import type { Payment, PaymentMethod } from "@/lib/types";
+import { memberHref, receiptHref } from "@/lib/routes";
 
 type Range = "today" | "7d" | "month" | "last_month" | "all";
 const RANGES: { id: Range; label: string }[] = [
@@ -165,13 +166,13 @@ function Inner() {
                     return (
                       <tr key={p.id}>
                         <td className="num strong">{p.receiptNo}</td>
-                        <td>{m ? <Link href={`/members/${m.id}`} className="cell-member" style={{ color: "inherit", textDecoration: "none", minWidth: 160 }}><Avatar name={m.fullName} size="sm" /><div><b>{m.fullName}</b><small>{m.code}</small></div></Link> : "—"}</td>
+                        <td>{m ? <Link href={memberHref(m.id)} className="cell-member" style={{ color: "inherit", textDecoration: "none", minWidth: 160 }}><Avatar name={m.fullName} size="sm" /><div><b>{m.fullName}</b><small>{m.code}</small></div></Link> : "—"}</td>
                         <td className="nowrap">{formatDateTime(p.paidAt, gym.timezone)}</td>
                         <td>{methodLabel(p.method)}{p.reference && <div className="xs muted">{p.reference}</div>}</td>
                         <td>{users.get(p.recordedBy) ?? "Staff"}</td>
                         <td className="r num strong">{formatMoney(p.amount, cur)}{refunded > 0 && <div><Badge tone="crit">−{formatMoney(refunded, cur)} refunded</Badge></div>}</td>
                         <td className="r nowrap">
-                          <Link className="btn btn-ghost btn-sm" href={`/receipt/${p.id}`} target="_blank" aria-label={`Receipt ${p.receiptNo}`}><Receipt size={14} /></Link>
+                          <Link className="btn btn-ghost btn-sm" href={receiptHref(p.id)} target="_blank" aria-label={`Receipt ${p.receiptNo}`}><Receipt size={14} /></Link>
                           {can("payments:refund") && refunded < p.amount && <button className="btn btn-ghost btn-sm" aria-label={`Refund ${p.receiptNo}`} onClick={() => setModal({ kind: "refund", p })}><Undo2 size={14} /></button>}
                         </td>
                       </tr>
@@ -190,7 +191,7 @@ function Inner() {
               <tbody>
                 {pagedOut.slice.map(({ m, bal, member }) => (
                   <tr key={m.id}>
-                    <td><Link href={`/members/${member.id}`} className="cell-member" style={{ color: "inherit", textDecoration: "none" }}><Avatar name={member.fullName} size="sm" /><div><b>{member.fullName}</b><small>{member.code}</small></div></Link></td>
+                    <td><Link href={memberHref(member.id)} className="cell-member" style={{ color: "inherit", textDecoration: "none" }}><Avatar name={member.fullName} size="sm" /><div><b>{member.fullName}</b><small>{member.code}</small></div></Link></td>
                     <td>{m.planName}</td>
                     <td className="nowrap">{formatDate(m.startDate)} – {formatDate(m.endDate)}</td>
                     <td className="r num">{formatMoney(m.price - m.discount, cur)}</td>

@@ -1,5 +1,6 @@
 "use client";
 import { ArrowDown, ArrowUp, Download, Search, UserPlus, Users, X } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import { CollectPaymentModal, MemberFormModal, RenewModal } from "@/components/modals";
@@ -9,6 +10,7 @@ import { formatPhone, type MemberSnapshot, type Phase } from "@/lib/domain";
 import { formatMoney } from "@/lib/money";
 import { computeDashboard, downloadCsv, EXPIRY_LABELS, matchesExpiry, type ExpiryFilter } from "@/lib/selectors";
 import { useGym } from "@/lib/store";
+import { memberHref } from "@/lib/routes";
 
 type SortKey = "name" | "code" | "joined" | "expiry" | "balance" | "visit";
 const PHASES: { id: Phase; label: string }[] = [
@@ -192,14 +194,14 @@ function MembersInner() {
               </thead>
               <tbody>
                 {paged.slice.map((s) => (
-                  <tr key={s.member.id} className="clickable" onClick={() => router.push(`/members/${s.member.id}`)}>
+                  <tr key={s.member.id} className="clickable" onClick={() => router.push(memberHref(s.member.id))}>
                     <td>
                       <div className="cell-member">
                         <Avatar name={s.member.fullName} />
                         <div>
-                          <a href={`/members/${s.member.id}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); router.push(`/members/${s.member.id}`); }} style={{ color: "inherit" }}>
+                          <Link href={memberHref(s.member.id)} onClick={(e) => e.stopPropagation()} style={{ color: "inherit" }}>
                             <b>{s.member.fullName}</b>
-                          </a>
+                          </Link>
                           <small>{s.member.code} · {formatPhone(s.member.phone)}</small>
                         </div>
                       </div>
@@ -223,7 +225,7 @@ function MembersInner() {
                       ) : s.balance > 0 && can("payments:collect") ? (
                         <button className="btn btn-soft btn-sm" onClick={() => setModal({ kind: "pay", id: s.member.id })}>Collect</button>
                       ) : (
-                        <button className="btn btn-ghost btn-sm" onClick={() => router.push(`/members/${s.member.id}`)}>View</button>
+                        <button className="btn btn-ghost btn-sm" onClick={() => router.push(memberHref(s.member.id))}>View</button>
                       )}
                     </td>
                   </tr>
@@ -234,7 +236,7 @@ function MembersInner() {
         )}
         <Pager {...paged} noun="members" />
       </div>
-      {modal?.kind === "add" && <MemberFormModal onClose={() => setModal(null)} onSaved={(id) => router.push(`/members/${id}`)} />}
+      {modal?.kind === "add" && <MemberFormModal onClose={() => setModal(null)} onSaved={(id) => router.push(memberHref(id))} />}
       {modal?.kind === "renew" && <RenewModal memberId={modal.id} onClose={() => setModal(null)} />}
       {modal?.kind === "pay" && <CollectPaymentModal memberId={modal.id} onClose={() => setModal(null)} />}
     </>

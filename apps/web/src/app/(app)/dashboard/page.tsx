@@ -14,6 +14,7 @@ import { formatPhone, memberLimitFor } from "@/lib/domain";
 import { formatMoney, formatMoneyCompact } from "@/lib/money";
 import { attendanceByHour, attendanceSeries, computeDashboard, planDistribution, registrationsSeries, revenueSeries } from "@/lib/selectors";
 import { useGym } from "@/lib/store";
+import { memberHref } from "@/lib/routes";
 
 type ModalKind = { kind: "add" } | { kind: "pay"; memberId?: string } | { kind: "checkin" } | { kind: "renew"; memberId?: string } | null;
 
@@ -137,7 +138,7 @@ export default function DashboardPage() {
               {follow.map((s) => (
                 <div className="person" key={s.member.id}>
                   <Avatar name={s.member.fullName} />
-                  <Link href={`/members/${s.member.id}`} className="who" style={{ color: "inherit", textDecoration: "none" }}>
+                  <Link href={memberHref(s.member.id)} className="who" style={{ color: "inherit", textDecoration: "none" }}>
                     <b>{s.member.fullName}</b>
                     <small>
                       {s.current?.planName ?? "No plan"} · {s.member.code}
@@ -218,7 +219,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {modal?.kind === "add" && <MemberFormModal onClose={() => setModal(null)} onSaved={(id) => router.push(`/members/${id}`)} />}
+      {modal?.kind === "add" && <MemberFormModal onClose={() => setModal(null)} onSaved={(id) => router.push(memberHref(id))} />}
       {modal?.kind === "pay" && <CollectPaymentModal memberId={modal.memberId} onClose={() => setModal(null)} />}
       {modal?.kind === "checkin" && <CheckInModal onClose={() => setModal(null)} />}
       {modal?.kind === "renew" && <RenewModal memberId={modal.memberId} onClose={() => setModal(null)} />}

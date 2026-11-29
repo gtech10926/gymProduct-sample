@@ -26,6 +26,7 @@ import { currencySymbol, formatMoney, parseMoneyInput } from "@/lib/money";
 import { useGym } from "@/lib/store";
 import type { MemberStatus, MembershipPlan, Payment, PaymentMethod } from "@/lib/types";
 import { errorInfo, Field, MemberPicker, Modal, useToast } from "./ui";
+import { receiptHref } from "@/lib/routes";
 
 const METHODS: { id: PaymentMethod; label: string }[] = [
   { id: "upi", label: "UPI" },
@@ -400,7 +401,7 @@ export function RenewModal({ memberId: initial, onClose }: { memberId?: string; 
             <div className="strong">{snap?.member.fullName} is covered until {formatDate(done.end)}.</div>
             <div className="small muted">Pending expiry reminders for the previous membership were cancelled automatically.</div>
             {done.payment && (
-              <Link className="btn btn-soft btn-sm mt-8" href={`/receipt/${done.payment.id}`} target="_blank">
+              <Link className="btn btn-soft btn-sm mt-8" href={receiptHref(done.payment.id)} target="_blank">
                 <Receipt size={14} /> View receipt {done.payment.receiptNo}
               </Link>
             )}
@@ -535,7 +536,7 @@ export function CollectPaymentModal({ memberId: initial, membershipId: initialMs
           <div>
             <div className="strong">{formatMoney(done.amount, gym.currency)} received via {methodLabel(done.method)}</div>
             <div className="small muted">Receipt {done.receiptNo}</div>
-            <Link className="btn btn-soft btn-sm mt-8" href={`/receipt/${done.id}`} target="_blank">
+            <Link className="btn btn-soft btn-sm mt-8" href={receiptHref(done.id)} target="_blank">
               <Receipt size={14} /> Open printable receipt
             </Link>
           </div>

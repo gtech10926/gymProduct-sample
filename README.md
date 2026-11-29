@@ -10,6 +10,14 @@ Multi-tenant gym management SaaS: members, memberships and renewals, payments, a
 | 2 ✅ | Web app (Next.js + TypeScript), every primary screen working on realistic demo data | [`apps/web`](apps/web) |
 | 3–8 | Go API + PostgreSQL, scheduler/FCM worker, QR service, Android app, Docker deployment | see [`docs/05-milestones.md`](docs/05-milestones.md) |
 
+## Live demo
+
+**https://gtech10926.github.io/gymProduct-sample/** is deployed automatically by [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) on every push to `main`. The workflow runs the tests, builds a static export (`GITHUB_PAGES=true`, `BASE_PATH=/gymProduct-sample`), and publishes it to GitHub Pages.
+
+One-time setup: **repo Settings → Pages → Build and deployment → Source: GitHub Actions**. On the free plan, Pages requires the repository to be public.
+
+To preview the static build locally: `cd apps/web && GITHUB_PAGES=true BASE_PATH=/gymProduct-sample npx next build`, then serve `out/` under `/gymProduct-sample/`.
+
 ## Run the web app locally
 
 Requires Node.js 18.18+ (20 LTS recommended).
@@ -48,7 +56,7 @@ Demo data is generated in the browser (deterministic seed, ~480 members across 4
 
 ```
 apps/web/src/
-  app/            routes: login, (app)/dashboard|members|memberships|payments|attendance|notifications|reports|settings|admin, receipt/[id]
+  app/            routes: login, (app)/dashboard|members|members/view?id=|memberships|payments|attendance|notifications|reports|settings|admin, receipt?id=
   components/     AppShell, UI kit, modals (all write actions), charts, QR
   lib/
     types.ts      entities mirroring the PostgreSQL schema

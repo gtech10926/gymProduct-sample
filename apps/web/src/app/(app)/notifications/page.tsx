@@ -7,6 +7,7 @@ import { formatDateTime } from "@/lib/dates";
 import { dispatchDue, planReminders, retryJob, stageLabel, uid } from "@/lib/domain";
 import { useGym } from "@/lib/store";
 import type { Channel, JobStatus } from "@/lib/types";
+import { memberHref } from "@/lib/routes";
 
 type Tab = "log" | "upcoming" | "announcements";
 
@@ -79,7 +80,7 @@ export default function NotificationsPage() {
   const MemberCell = ({ id }: { id: string }) => {
     const m = tenant.memberById.get(id);
     return m ? (
-      <Link href={`/members/${m.id}`} className="cell-member" style={{ color: "inherit", textDecoration: "none", minWidth: 170 }}>
+      <Link href={memberHref(m.id)} className="cell-member" style={{ color: "inherit", textDecoration: "none", minWidth: 170 }}>
         <Avatar name={m.fullName} size="sm" />
         <div><b>{m.fullName}</b><small>{m.code}</small></div>
       </Link>

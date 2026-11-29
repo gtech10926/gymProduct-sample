@@ -10,6 +10,7 @@ import { checkEligibility, checkIn } from "@/lib/domain";
 import { verifyQrToken } from "@/lib/qr";
 import { attendanceByHour, downloadCsv } from "@/lib/selectors";
 import { useGym } from "@/lib/store";
+import { memberHref } from "@/lib/routes";
 
 type Result = { ok: boolean; title: string; detail: string } | null;
 
@@ -178,7 +179,7 @@ export default function AttendancePage() {
                   return (
                     <tr key={a.id}>
                       <td className="num strong">{formatTime(a.checkedInAt, gym.timezone)}</td>
-                      <td>{s ? <Link href={`/members/${s.member.id}`} className="cell-member" style={{ color: "inherit", textDecoration: "none" }}><Avatar name={s.member.fullName} size="sm" /><div><b>{s.member.fullName}</b><small>{s.member.code}</small></div></Link> : "—"}</td>
+                      <td>{s ? <Link href={memberHref(s.member.id)} className="cell-member" style={{ color: "inherit", textDecoration: "none" }}><Avatar name={s.member.fullName} size="sm" /><div><b>{s.member.fullName}</b><small>{s.member.code}</small></div></Link> : "—"}</td>
                       <td>{s && <PhaseBadge s={s} />}</td>
                       <td><Badge tone={a.method === "qr" ? "brand" : "neutral"}>{a.method === "qr" ? "QR scan" : "Manual"}</Badge></td>
                       <td>{users.get(a.recordedBy) ?? "Staff"}</td>

@@ -1,16 +1,26 @@
 "use client";
 import { Printer } from "lucide-react";
 import Link from "next/link";
-import { use } from "react";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { BrandMark } from "@/components/AppShell";
 import { methodLabel } from "@/components/modals";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatPhone } from "@/lib/domain";
 import { formatMoney } from "@/lib/money";
 import { useStore } from "@/lib/store";
+import { memberHref } from "@/lib/routes";
 
-export default function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function ReceiptPage() {
+  return (
+    <Suspense>
+      <ReceiptView />
+    </Suspense>
+  );
+}
+
+function ReceiptView() {
+  const id = useSearchParams().get("id") ?? "";
   const { ready, db, session, myGyms } = useStore();
   if (!ready) return null;
   const p = db.payments.find((x) => x.id === id);
@@ -65,7 +75,7 @@ export default function ReceiptPage({ params }: { params: Promise<{ id: string }
         <p className="xs muted mt-24">Computer-generated receipt from GymFlow. No signature required.</p>
         <div className="row no-print mt-16">
           <button className="btn btn-primary" onClick={() => window.print()}><Printer size={16} /> Print / Save as PDF</button>
-          <Link className="btn btn-secondary" href={`/members/${m.id}`}>View member</Link>
+          <Link className="btn btn-secondary" href={memberHref(m.id)}>View member</Link>
         </div>
       </div>
     </div>

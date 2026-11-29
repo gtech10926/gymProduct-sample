@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/dates";
 import { payState, type Phase } from "@/lib/domain";
 import { formatMoney } from "@/lib/money";
 import { useGym } from "@/lib/store";
+import { memberHref } from "@/lib/routes";
 
 const PHASE_TABS: { id: Phase | "all"; label: string }[] = [
   { id: "all", label: "All current" },
@@ -91,7 +92,7 @@ function Inner() {
                     return (
                       <tr key={s.member.id}>
                         <td>
-                          <Link href={`/members/${s.member.id}`} className="cell-member" style={{ color: "inherit", textDecoration: "none" }}>
+                          <Link href={memberHref(s.member.id)} className="cell-member" style={{ color: "inherit", textDecoration: "none" }}>
                             <Avatar name={s.member.fullName} />
                             <div><b>{s.member.fullName}</b><small>{s.member.code}</small></div>
                           </Link>

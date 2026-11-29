@@ -12,6 +12,7 @@ import type { Permission } from "@/lib/rbac";
 import { matchesExpiry } from "@/lib/selectors";
 import { useStore } from "@/lib/store";
 import { Avatar, PhaseBadge, Skeleton } from "./ui";
+import { memberHref } from "@/lib/routes";
 
 const NAV: { href: string; label: string; icon: typeof Users; perm: Permission }[] = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard, perm: "dashboard:view" },
@@ -199,7 +200,7 @@ function GlobalSearch() {
         onBlur={() => setTimeout(() => setFocus(false), 150)}
         onKeyDown={(e) => {
           if (e.key === "Enter" && results[0]) {
-            router.push(`/members/${results[0].member.id}`);
+            router.push(memberHref(results[0].member.id));
             setQ("");
           }
         }}
@@ -210,7 +211,7 @@ function GlobalSearch() {
         <div className="results">
           {results.length === 0 && <div className="small muted" style={{ padding: 10 }}>No members match “{q}”</div>}
           {results.map((r) => (
-            <Link key={r.member.id} href={`/members/${r.member.id}`} className="person" style={{ padding: 8, borderRadius: 8, color: "inherit", textDecoration: "none" }} onClick={() => setQ("")}>
+            <Link key={r.member.id} href={memberHref(r.member.id)} className="person" style={{ padding: 8, borderRadius: 8, color: "inherit", textDecoration: "none" }} onClick={() => setQ("")}>
               <Avatar name={r.member.fullName} size="sm" />
               <span className="who">
                 <b>{r.member.fullName}</b>
