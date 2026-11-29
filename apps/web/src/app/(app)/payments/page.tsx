@@ -157,7 +157,7 @@ function Inner() {
             <EmptyState icon={<CreditCard size={22} />} title="No payments in this period" action={can("payments:collect") && <button className="btn btn-primary btn-sm" onClick={() => setModal({ kind: "collect" })}>Collect a payment</button>} />
           ) : (
             <div className="table-wrap">
-              <table className="table">
+              <table className="table rt">
                 <thead><tr><th>Receipt</th><th>Member</th><th>Date</th><th>Method</th><th>Recorded by</th><th className="r">Amount</th><th></th></tr></thead>
                 <tbody>
                   {paged.slice.map((p) => {
@@ -165,13 +165,13 @@ function Inner() {
                     const refunded = tenant.refundsByPayment.get(p.id) ?? 0;
                     return (
                       <tr key={p.id}>
-                        <td className="num strong">{p.receiptNo}</td>
-                        <td>{m ? <Link href={memberHref(m.id)} className="cell-member" style={{ color: "inherit", textDecoration: "none", minWidth: 160 }}><Avatar name={m.fullName} size="sm" /><div><b>{m.fullName}</b><small>{m.code}</small></div></Link> : "—"}</td>
-                        <td className="nowrap">{formatDateTime(p.paidAt, gym.timezone)}</td>
-                        <td>{methodLabel(p.method)}{p.reference && <div className="xs muted">{p.reference}</div>}</td>
-                        <td>{users.get(p.recordedBy) ?? "Staff"}</td>
-                        <td className="r num strong">{formatMoney(p.amount, cur)}{refunded > 0 && <div><Badge tone="crit">−{formatMoney(refunded, cur)} refunded</Badge></div>}</td>
-                        <td className="r nowrap">
+                        <td data-label="Receipt" className="c-meta num strong">{p.receiptNo}</td>
+                        <td className="c-main">{m ? <Link href={memberHref(m.id)} className="cell-member" style={{ color: "inherit", textDecoration: "none", minWidth: 160 }}><Avatar name={m.fullName} size="sm" /><div><b>{m.fullName}</b><small>{m.code}</small></div></Link> : "—"}</td>
+                        <td className="c-meta nowrap">{formatDateTime(p.paidAt, gym.timezone)}</td>
+                        <td className="c-meta">{methodLabel(p.method)}{p.reference && <div className="xs muted">{p.reference}</div>}</td>
+                        <td className="c-hide">{users.get(p.recordedBy) ?? "Staff"}</td>
+                        <td className="c-aside r num strong">{formatMoney(p.amount, cur)}{refunded > 0 && <div><Badge tone="crit">−{formatMoney(refunded, cur)} refunded</Badge></div>}</td>
+                        <td className="c-act c-inline r nowrap">
                           <Link className="btn btn-ghost btn-sm" href={receiptHref(p.id)} target="_blank" aria-label={`Receipt ${p.receiptNo}`}><Receipt size={14} /></Link>
                           {can("payments:refund") && refunded < p.amount && <button className="btn btn-ghost btn-sm" aria-label={`Refund ${p.receiptNo}`} onClick={() => setModal({ kind: "refund", p })}><Undo2 size={14} /></button>}
                         </td>
@@ -186,17 +186,17 @@ function Inner() {
           <EmptyState icon={<Wallet size={22} />} title="No outstanding balances">Every membership is fully paid.</EmptyState>
         ) : (
           <div className="table-wrap">
-            <table className="table">
+            <table className="table rt">
               <thead><tr><th>Member</th><th>Membership</th><th>Period</th><th className="r">Due</th><th className="r">Outstanding</th><th></th></tr></thead>
               <tbody>
                 {pagedOut.slice.map(({ m, bal, member }) => (
                   <tr key={m.id}>
-                    <td><Link href={memberHref(member.id)} className="cell-member" style={{ color: "inherit", textDecoration: "none" }}><Avatar name={member.fullName} size="sm" /><div><b>{member.fullName}</b><small>{member.code}</small></div></Link></td>
-                    <td>{m.planName}</td>
-                    <td className="nowrap">{formatDate(m.startDate)} – {formatDate(m.endDate)}</td>
-                    <td className="r num">{formatMoney(m.price - m.discount, cur)}</td>
-                    <td className="r num strong" style={{ color: "var(--crit)" }}>{formatMoney(bal, cur)}</td>
-                    <td className="r">{can("payments:collect") && <button className="btn btn-soft btn-sm" onClick={() => setModal({ kind: "collect", memberId: member.id, membershipId: m.id })}>Collect</button>}</td>
+                    <td className="c-main"><Link href={memberHref(member.id)} className="cell-member" style={{ color: "inherit", textDecoration: "none" }}><Avatar name={member.fullName} size="sm" /><div><b>{member.fullName}</b><small>{member.code}</small></div></Link></td>
+                    <td className="c-meta">{m.planName}</td>
+                    <td className="c-meta nowrap">{formatDate(m.startDate)} – {formatDate(m.endDate)}</td>
+                    <td className="c-hide r num">{formatMoney(m.price - m.discount, cur)}</td>
+                    <td className="c-aside r num strong" style={{ color: "var(--crit)" }}>{formatMoney(bal, cur)}</td>
+                    <td className="c-act r">{can("payments:collect") && <button className="btn btn-soft btn-sm" onClick={() => setModal({ kind: "collect", memberId: member.id, membershipId: m.id })}>Collect</button>}</td>
                   </tr>
                 ))}
               </tbody>

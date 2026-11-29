@@ -141,7 +141,7 @@ function MembersInner() {
             if (v.startsWith("x:")) setParam({ expiry: v.slice(2), phase: null });
             else setParam({ phase: v, expiry: null });
           }}>
-            <option value="">All membership states</option>
+            <option value="">All states</option>
             {PHASES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             <option disabled>──────────</option>
             {(Object.keys(EXPIRY_LABELS) as ExpiryFilter[]).map((k) => <option key={k} value={`x:${k}`}>{EXPIRY_LABELS[k]}</option>)}
@@ -179,7 +179,7 @@ function MembersInner() {
           </EmptyState>
         ) : (
           <div className="table-wrap" style={{ marginTop: chips.length ? 8 : 0 }}>
-            <table className="table">
+            <table className="table rt">
               <thead>
                 <tr>
                   <SortTh k="name">Member</SortTh>
@@ -195,7 +195,7 @@ function MembersInner() {
               <tbody>
                 {paged.slice.map((s) => (
                   <tr key={s.member.id} className="clickable" onClick={() => router.push(memberHref(s.member.id))}>
-                    <td>
+                    <td className="c-main">
                       <div className="cell-member">
                         <Avatar name={s.member.fullName} />
                         <div>
@@ -206,26 +206,26 @@ function MembersInner() {
                         </div>
                       </div>
                     </td>
-                    <td>{s.current?.planName ?? <span className="faint">—</span>}</td>
-                    <td className="nowrap">{formatDate(s.member.joinedOn)}</td>
-                    <td className="nowrap">{formatDate(s.effectiveEnd)}</td>
-                    <td>
+                    <td data-label="Plan" className="c-meta">{s.current?.planName ?? <span className="faint">—</span>}</td>
+                    <td className="c-hide nowrap">{formatDate(s.member.joinedOn)}</td>
+                    <td data-label="Expires" className="c-meta nowrap">{formatDate(s.effectiveEnd)}</td>
+                    <td className="c-aside">
                       <div className="wrap-gap">
                         <PhaseBadge s={s} />
                         <MemberStatusBadge status={s.member.status} />
                       </div>
                     </td>
-                    <td className="r num nowrap" style={{ color: s.balance > 0 ? "var(--crit)" : undefined, fontWeight: s.balance > 0 ? 650 : undefined }}>
+                    <td data-label="Due" className={`c-meta r num nowrap ${s.balance > 0 ? "" : "c-hide"}`} style={{ color: s.balance > 0 ? "var(--crit)" : undefined, fontWeight: s.balance > 0 ? 650 : undefined }}>
                       {s.balance > 0 ? formatMoney(s.balance, gym.currency) : "—"}
                     </td>
-                    <td className="nowrap">{s.lastVisit ? formatDate(dateInTz(s.lastVisit, gym.timezone)) : <span className="faint">Never</span>}</td>
-                    <td className="r nowrap" onClick={(e) => e.stopPropagation()}>
+                    <td className="c-hide nowrap">{s.lastVisit ? formatDate(dateInTz(s.lastVisit, gym.timezone)) : <span className="faint">Never</span>}</td>
+                    <td className="c-act r nowrap" onClick={(e) => e.stopPropagation()}>
                       {can("memberships:renew") && s.member.status !== "archived" && s.member.status !== "suspended" && !s.hasRenewal && ["expiring", "grace", "expired", "none"].includes(s.phase) ? (
                         <button className="btn btn-soft btn-sm" onClick={() => setModal({ kind: "renew", id: s.member.id })}>Renew</button>
                       ) : s.balance > 0 && can("payments:collect") ? (
                         <button className="btn btn-soft btn-sm" onClick={() => setModal({ kind: "pay", id: s.member.id })}>Collect</button>
                       ) : (
-                        <button className="btn btn-ghost btn-sm" onClick={() => router.push(memberHref(s.member.id))}>View</button>
+                        <button className="btn btn-ghost btn-sm hide-sm" onClick={() => router.push(memberHref(s.member.id))}>View</button>
                       )}
                     </td>
                   </tr>

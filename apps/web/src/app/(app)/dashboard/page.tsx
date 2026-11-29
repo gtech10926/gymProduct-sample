@@ -93,7 +93,7 @@ export default function DashboardPage() {
           {can("members:create") && <button className="qa primary" onClick={() => setModal({ kind: "add" })}><UserPlus size={16} /> Add member</button>}
           {can("payments:collect") && <button className="qa" onClick={() => setModal({ kind: "pay" })}><Wallet size={16} /> Collect payment</button>}
           {can("attendance:checkin") && <button className="qa" onClick={() => setModal({ kind: "checkin" })}><CalendarCheck2 size={16} /> Mark attendance</button>}
-          {can("memberships:renew") && <button className="qa" onClick={() => setModal({ kind: "renew" })}><RefreshCw size={16} /> Renew membership</button>}
+          {can("memberships:renew") && <button className="qa" onClick={() => setModal({ kind: "renew" })}><RefreshCw size={16} /> Renew<span className="hide-sm"> membership</span></button>}
         </div>
       </section>
 

@@ -171,18 +171,18 @@ export default function AttendancePage() {
           <EmptyState icon={<CalendarCheck2 size={22} />} title="No check-ins">No one has checked in on this day yet.</EmptyState>
         ) : (
           <div className="table-wrap" style={{ marginTop: 10 }}>
-            <table className="table">
+            <table className="table rt">
               <thead><tr><th>Time</th><th>Member</th><th>Membership</th><th>Method</th><th>Recorded by</th></tr></thead>
               <tbody>
                 {paged.slice.map((a) => {
                   const s = snapshots.get(a.memberId);
                   return (
                     <tr key={a.id}>
-                      <td className="num strong">{formatTime(a.checkedInAt, gym.timezone)}</td>
-                      <td>{s ? <Link href={memberHref(s.member.id)} className="cell-member" style={{ color: "inherit", textDecoration: "none" }}><Avatar name={s.member.fullName} size="sm" /><div><b>{s.member.fullName}</b><small>{s.member.code}</small></div></Link> : "—"}</td>
-                      <td>{s && <PhaseBadge s={s} />}</td>
-                      <td><Badge tone={a.method === "qr" ? "brand" : "neutral"}>{a.method === "qr" ? "QR scan" : "Manual"}</Badge></td>
-                      <td>{users.get(a.recordedBy) ?? "Staff"}</td>
+                      <td className="c-aside num strong">{formatTime(a.checkedInAt, gym.timezone)}</td>
+                      <td className="c-main">{s ? <Link href={memberHref(s.member.id)} className="cell-member" style={{ color: "inherit", textDecoration: "none" }}><Avatar name={s.member.fullName} size="sm" /><div><b>{s.member.fullName}</b><small>{s.member.code}</small></div></Link> : "—"}</td>
+                      <td className="c-meta">{s && <PhaseBadge s={s} />}</td>
+                      <td className="c-meta"><Badge tone={a.method === "qr" ? "brand" : "neutral"}>{a.method === "qr" ? "QR scan" : "Manual"}</Badge></td>
+                      <td className="c-hide">{users.get(a.recordedBy) ?? "Staff"}</td>
                     </tr>
                   );
                 })}

@@ -1,7 +1,7 @@
 "use client";
 import {
   BarChart3, Bell, Building2, CalendarCheck2, ChevronDown, CreditCard, Dumbbell, LayoutDashboard, LogOut, Menu, RotateCcw,
-  Search, Settings, ShieldCheck, Users, BellRing, Layers,
+  Search, Settings, ShieldCheck, Users, BellRing, Layers, ScanLine,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -135,12 +135,21 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className={`scrim ${open ? "open" : ""}`} onClick={() => setOpen(false)} />
         <div className="main">
           <div className="demo-banner">
-            <b>Demo mode</b> — realistic sample data stored only in this browser. Not connected to a live gym.
+            <b>Demo mode</b>
+            <span className="hide-sm"> — realistic sample data stored only in this browser. Not connected to a live gym.</span>
+            <span className="show-sm"> · sample data, saved only on this device</span>
           </div>
           <header className="topbar">
             <button className="icon-btn hamburger" aria-label="Open menu" onClick={() => setOpen(true)}>
               <Menu size={18} />
             </button>
+            <div className="m-title">
+              {admin ? <BrandMark /> : <span className="gym-logo sm">{s.gym?.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>}
+              <div className="m-title-text">
+                <b>{admin ? "Admin console" : current?.label ?? "Member"}</b>
+                <span>{admin ? "G-TECH" : s.gym?.name}</span>
+              </div>
+            </div>
             <div className="crumbs">
               {admin ? "G-TECH" : s.gym?.name} / <b>{admin ? "Admin console" : current?.label ?? "Member"}</b>
             </div>
@@ -159,6 +168,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <main className="content" id="main">
             {!admin && !s.gym ? <div className="card card-pad">You don&apos;t have access to any gym yet.</div> : <div key={s.gym?.id ?? "platform"}>{children}</div>}
           </main>
+          {!admin && s.gym && <BottomNav onMore={() => setOpen(true)} />}
         </div>
       </div>
     </>
@@ -274,5 +284,34 @@ function UserMenu() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Phone-only tab bar: the four things the front desk does most, plus the full menu. */
+function BottomNav({ onMore }: { onMore: () => void }) {
+  const s = useStore();
+  const path = usePathname();
+  const items = [
+    { href: "/dashboard", label: "Home", icon: LayoutDashboard, perm: "dashboard:view" as Permission },
+    { href: "/members", label: "Members", icon: Users, perm: "members:view" as Permission },
+    { href: "/attendance", label: "Check in", icon: ScanLine, perm: "attendance:view" as Permission, primary: true },
+    { href: "/payments", label: "Payments", icon: CreditCard, perm: "payments:view" as Permission },
+  ].filter((i) => s.can(i.perm));
+  return (
+    <nav className="bottom-nav" aria-label="Quick navigation">
+      {items.map((i) => {
+        const active = path.startsWith(i.href);
+        return (
+          <Link key={i.href} href={i.href} className={`${active ? "active" : ""} ${i.primary ? "primary" : ""}`} aria-current={active ? "page" : undefined}>
+            <span className="bn-ico"><i.icon size={i.primary ? 22 : 20} /></span>
+            <span className="bn-label">{i.label}</span>
+          </Link>
+        );
+      })}
+      <button type="button" onClick={onMore}>
+        <span className="bn-ico"><Menu size={20} /></span>
+        <span className="bn-label">More</span>
+      </button>
+    </nav>
   );
 }

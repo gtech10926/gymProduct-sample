@@ -120,21 +120,21 @@ export default function NotificationsPage() {
             </div>
             {done.length === 0 ? <EmptyState icon={<BellRing size={22} />} title="No deliveries yet" /> : (
               <div className="table-wrap">
-                <table className="table">
+                <table className="table rt">
                   <thead><tr><th>Member</th><th>Stage</th><th>Channel</th><th>Recipient</th><th>When</th><th>Result</th><th></th></tr></thead>
                   <tbody>
                     {pagedLog.slice.map((j) => (
                       <tr key={j.id}>
-                        <td><MemberCell id={j.memberId} /></td>
-                        <td className="nowrap">{stageLabel(j.stage)}</td>
-                        <td><Badge tone="neutral">{j.channel === "push" ? "Push" : "Email"}</Badge></td>
-                        <td className="small">{j.recipientType === "staff" ? "Owner & staff" : j.recipient}</td>
-                        <td className="nowrap small">{formatDateTime(j.sentAt ?? j.scheduledFor, gym.timezone)}{j.attempts > 1 && <div className="xs muted">{j.attempts} attempts</div>}</td>
-                        <td style={{ maxWidth: 340 }}>
+                        <td className="c-main"><MemberCell id={j.memberId} /></td>
+                        <td className="c-meta nowrap">{stageLabel(j.stage)}</td>
+                        <td className="c-meta"><Badge tone="neutral">{j.channel === "push" ? "Push" : "Email"}</Badge></td>
+                        <td className="c-hide small">{j.recipientType === "staff" ? "Owner & staff" : j.recipient}</td>
+                        <td className="c-meta nowrap small">{formatDateTime(j.sentAt ?? j.scheduledFor, gym.timezone)}{j.attempts > 1 && <div className="xs muted">{j.attempts} attempts</div>}</td>
+                        <td className="c-full" style={{ maxWidth: 340 }}>
                           <JobBadge status={j.status} />
                           <div className="xs muted" style={{ marginTop: 3 }}>{j.status === "sent" ? logs.get(j.id) : j.lastError ?? j.skipReason}</div>
                         </td>
-                        <td className="r">{j.status === "failed" && j.retryable && can("notifications:manage") && <button className="btn btn-soft btn-sm" onClick={() => retry(j.id)}><RotateCw size={14} /> Retry</button>}</td>
+                        <td className="c-act r">{j.status === "failed" && j.retryable && can("notifications:manage") && <button className="btn btn-soft btn-sm" onClick={() => retry(j.id)}><RotateCw size={14} /> Retry</button>}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -148,16 +148,16 @@ export default function NotificationsPage() {
           upcoming.length === 0 ? <EmptyState icon={<BellRing size={22} />} title="Nothing scheduled">Reminders are planned as memberships approach expiry.</EmptyState> : (
             <>
               <div className="table-wrap">
-                <table className="table">
+                <table className="table rt">
                   <thead><tr><th>Member</th><th>Stage</th><th>Channel</th><th>Sends at ({gym.timezone})</th><th>Idempotency key</th></tr></thead>
                   <tbody>
                     {pagedUp.slice.map((j) => (
                       <tr key={j.id}>
-                        <td><MemberCell id={j.memberId} /></td>
-                        <td>{stageLabel(j.stage)}</td>
-                        <td>{j.channel === "push" ? "Push" : "Email"} · {j.recipientType === "staff" ? "staff" : "member"}</td>
-                        <td className="nowrap">{formatDateTime(j.scheduledFor, gym.timezone)}{j.scheduledFor <= nowIso && <div className="xs" style={{ color: "var(--warn)" }}>Due — next scheduler run</div>}</td>
-                        <td><span className="kbd">{j.idempotencyKey.split(":").slice(1).join(":")}</span></td>
+                        <td className="c-main"><MemberCell id={j.memberId} /></td>
+                        <td className="c-meta">{stageLabel(j.stage)}</td>
+                        <td className="c-meta">{j.channel === "push" ? "Push" : "Email"} · {j.recipientType === "staff" ? "staff" : "member"}</td>
+                        <td className="c-aside nowrap">{formatDateTime(j.scheduledFor, gym.timezone)}{j.scheduledFor <= nowIso && <div className="xs" style={{ color: "var(--warn)" }}>Due — next scheduler run</div>}</td>
+                        <td className="c-hide"><span className="kbd">{j.idempotencyKey.split(":").slice(1).join(":")}</span></td>
                       </tr>
                     ))}
                   </tbody>

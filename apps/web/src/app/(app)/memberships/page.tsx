@@ -84,24 +84,24 @@ function Inner() {
             <EmptyState icon={<Layers size={22} />} title="Nothing here">No memberships in this state.</EmptyState>
           ) : (
             <div className="table-wrap">
-              <table className="table">
+              <table className="table rt">
                 <thead><tr><th>Member</th><th>Plan</th><th>Period</th><th>State</th><th>Payment</th><th className="r"><span className="sr-only">Actions</span></th></tr></thead>
                 <tbody>
                   {paged.slice.map((s) => {
                     const ps = payState(tenant, s.current!);
                     return (
                       <tr key={s.member.id}>
-                        <td>
+                        <td className="c-main">
                           <Link href={memberHref(s.member.id)} className="cell-member" style={{ color: "inherit", textDecoration: "none" }}>
                             <Avatar name={s.member.fullName} />
                             <div><b>{s.member.fullName}</b><small>{s.member.code}</small></div>
                           </Link>
                         </td>
-                        <td>{s.current!.planName}</td>
-                        <td className="nowrap">{formatDate(s.current!.startDate)} – {formatDate(s.effectiveEnd)}</td>
-                        <td><PhaseBadge s={s} /></td>
-                        <td><Badge tone={ps === "paid" ? "good" : ps === "partial" ? "warn" : "crit"}>{ps[0].toUpperCase() + ps.slice(1)}</Badge></td>
-                        <td className="r nowrap">
+                        <td className="c-meta">{s.current!.planName}</td>
+                        <td className="c-meta nowrap">{formatDate(s.current!.startDate)} – {formatDate(s.effectiveEnd)}</td>
+                        <td className="c-aside"><PhaseBadge s={s} /></td>
+                        <td className="c-meta"><Badge tone={ps === "paid" ? "good" : ps === "partial" ? "warn" : "crit"}>{ps[0].toUpperCase() + ps.slice(1)}</Badge></td>
+                        <td className="c-act r nowrap">
                           {can("memberships:freeze") && (s.phase === "active" || s.phase === "expiring") && !s.hasRenewal && (
                             <button className="btn btn-ghost btn-sm" onClick={() => setModal({ kind: "freeze", id: s.current!.id })}>Freeze</button>
                           )}

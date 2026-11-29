@@ -89,7 +89,7 @@ function MemberDetail() {
               </div>
             </div>
           </div>
-          <div className="wrap-gap">
+          <div className="wrap-gap profile-actions">
             {can("memberships:renew") && canAct && <button className="btn btn-primary" onClick={() => setModal({ kind: "renew" })}><RefreshCw size={16} /> Renew</button>}
             {can("payments:collect") && canAct && <button className="btn btn-secondary" onClick={() => setModal({ kind: "pay" })}><Wallet size={16} /> Collect payment</button>}
             {can("attendance:checkin") && <button className="btn btn-secondary" onClick={() => setModal({ kind: "checkin" })}><CalendarCheck2 size={16} /> Check in</button>}
