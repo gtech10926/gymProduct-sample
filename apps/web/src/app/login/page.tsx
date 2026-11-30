@@ -3,6 +3,7 @@ import { ArrowRight, BellRing, CalendarCheck2, CreditCard, QrCode, ShieldCheck, 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { BrandMark } from "@/components/AppShell";
+import { PlanSwitcher } from "@/components/PlanGate";
 import { Avatar } from "@/components/ui";
 import { DEMO_USERS } from "@/lib/seed";
 import { useStore } from "@/lib/store";
@@ -47,9 +48,13 @@ export default function LoginPage() {
       <section className="login-panel">
         <div className="login-box">
           <h2 style={{ fontSize: 24, fontWeight: 750 }}>Sign in to the demo</h2>
-          <p className="muted" style={{ margin: "6px 0 22px" }}>
+          <p className="muted" style={{ margin: "6px 0 16px" }}>
             Pick an account to explore each role. Production sign-in uses phone OTP or email + password.
           </p>
+          <div className="login-plan">
+            <span className="xs muted">Preview a G-TECH package</span>
+            <PlanSwitcher compact />
+          </div>
           <div className="stack" style={{ gap: 10 }}>
             {DEMO_USERS.map((u) => (
               <button
@@ -63,7 +68,11 @@ export default function LoginPage() {
               >
                 <Avatar name={u.name} />
                 <span className="grow">
-                  <span className="strong" style={{ display: "block" }}>{u.name}</span>
+                  <span className="strong" style={{ display: "block" }}>
+                    {u.name}
+                    {u.id === "u_ravi" && <span className="tier">Business Pro</span>}
+                    {u.isPlatformAdmin && <span className="tier">G-TECH</span>}
+                  </span>
                   <span className="small muted">{u.blurb}</span>
                 </span>
                 <ArrowRight size={18} color="var(--muted)" />

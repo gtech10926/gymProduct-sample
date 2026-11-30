@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import { QrImage, useRotatingToken } from "@/components/MemberQr";
+import { Gate } from "@/components/PlanGate";
 import { CheckInModal, CollectPaymentModal, FreezeModal, MemberFormModal, methodLabel, RefundModal, RenewModal, StatusModal } from "@/components/modals";
 import { Avatar, Badge, EmptyState, JobBadge, MemberStatusBadge, PhaseBadge, Tabs } from "@/components/ui";
 import { addDays, dateInTz, diffDays, formatDate, formatDateTime, formatTime } from "@/lib/dates";
@@ -147,7 +148,9 @@ function MemberDetail() {
             )}
           </div>
         </div>
-        <MemberCard memberId={m.id} name={m.fullName} code={m.code} plan={cur?.planName} end={s.effectiveEnd} />
+        <Gate k="qrCheckin" feature="Digital membership card with QR">
+          <MemberCard memberId={m.id} name={m.fullName} code={m.code} plan={cur?.planName} end={s.effectiveEnd} />
+        </Gate>
       </section>
 
       <section className="grid grid-4 section">

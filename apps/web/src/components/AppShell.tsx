@@ -1,7 +1,7 @@
 "use client";
 import {
   BarChart3, Bell, Building2, CalendarCheck2, ChevronDown, CreditCard, Dumbbell, LayoutDashboard, LogOut, Menu, RotateCcw,
-  Search, Settings, ShieldCheck, Users, BellRing, Layers, ScanLine,
+  Search, Settings, ShieldCheck, Users, BellRing, Layers, ScanLine, Lock,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -13,15 +13,18 @@ import { matchesExpiry } from "@/lib/selectors";
 import { useStore } from "@/lib/store";
 import { Avatar, PhaseBadge, Skeleton } from "./ui";
 import { memberHref } from "@/lib/routes";
+import { usePlan } from "@/lib/plan-context";
+import type { PlanFeatures } from "@/lib/plans";
+import { PlanLocked, PlanSwitcher } from "./PlanGate";
 
-const NAV: { href: string; label: string; icon: typeof Users; perm: Permission }[] = [
+const NAV: { href: string; label: string; icon: typeof Users; perm: Permission; feature?: keyof PlanFeatures }[] = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard, perm: "dashboard:view" },
   { href: "/members", label: "Members", icon: Users, perm: "members:view" },
   { href: "/memberships", label: "Memberships & plans", icon: Layers, perm: "members:view" },
   { href: "/payments", label: "Payments", icon: CreditCard, perm: "payments:view" },
   { href: "/attendance", label: "Attendance", icon: CalendarCheck2, perm: "attendance:view" },
-  { href: "/notifications", label: "Reminders", icon: BellRing, perm: "notifications:view" },
-  { href: "/reports", label: "Reports", icon: BarChart3, perm: "reports:view" },
+  { href: "/notifications", label: "Reminders", icon: BellRing, perm: "notifications:view", feature: "reminders" },
+  { href: "/reports", label: "Reports", icon: BarChart3, perm: "reports:view", feature: "reports" },
   { href: "/settings", label: "Settings", icon: Settings, perm: "settings:manage" },
 ];
 
@@ -35,6 +38,7 @@ export function BrandMark() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const s = useStore();
+  const { has } = usePlan();
   const router = useRouter();
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -66,6 +70,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const sub = s.gym ? s.db.subscriptions.find((x) => x.gymId === s.gym!.id) : undefined;
   const limit = s.gym ? memberLimitFor(s.db, s.gym.id) : null;
   const current = NAV.find((n) => path.startsWith(n.href));
+  const multiGym = has("multiGym") && s.myGyms.length > 1;
+  // Page-level package gating (sales demo): locked pages show an upgrade screen instead.
+  const locked: { feature: string; requires: keyof PlanFeatures } | null =
+    admin ? null
+    : current?.feature && !has(current.feature) ? { feature: current.label, requires: current.feature }
+    : s.role === "staff" && !has("staffRoles") ? { feature: "Staff accounts & role-based access", requires: "staffRoles" }
+    : null;
 
   return (
     <>
@@ -82,7 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="gym-switch">
               <span className="gym-logo">{s.gym.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
               <div className="grow">
-                {s.myGyms.length > 1 ? (
+                {multiGym ? (
                   <select aria-label="Switch gym" value={s.gym.id} onChange={(e) => s.switchGym(e.target.value)}>
                     {s.myGyms.map((g) => (
                       <option key={g.gym.id} value={g.gym.id}>{g.gym.name}</option>
@@ -93,7 +104,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
                 <div className="xs" style={{ color: "var(--side-ink)" }}>{s.gym.city} · {s.role === "owner" ? "Owner" : "Staff"}</div>
               </div>
-              {s.myGyms.length > 1 && <ChevronDown size={15} color="#a8b1c7" />}
+              {multiGym && <ChevronDown size={15} color="#a8b1c7" />}
             </div>
           )}
           <nav className="nav">
@@ -110,6 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {NAV.filter((n) => s.can(n.perm)).map((n) => (
                   <Link key={n.href} href={n.href} className={path.startsWith(n.href) ? "active" : ""} aria-current={path.startsWith(n.href) ? "page" : undefined}>
                     <n.icon size={18} /> {n.label}
+                    {n.feature && !has(n.feature) && <Lock size={13} className="nav-lock" aria-label="Not in this package" />}
                     {n.href === "/memberships" && expiringSoon > 0 && <span className="count" aria-label={`${expiringSoon} expiring within 3 days`}>{expiringSoon}</span>}
                   </Link>
                 ))}
@@ -135,9 +147,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className={`scrim ${open ? "open" : ""}`} onClick={() => setOpen(false)} />
         <div className="main">
           <div className="demo-banner">
-            <b>Demo mode</b>
-            <span className="hide-sm"> — realistic sample data stored only in this browser. Not connected to a live gym.</span>
-            <span className="show-sm"> · sample data, saved only on this device</span>
+            <span className="grow" style={{ textAlign: "left" }}>
+              <b>Demo mode</b>
+              <span className="hide-sm"> — sample data stored only in this browser.</span>
+            </span>
+            {!admin && <PlanSwitcher />}
           </div>
           <header className="topbar">
             <button className="icon-btn hamburger" aria-label="Open menu" onClick={() => setOpen(true)}>
@@ -166,7 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="form-error" style={{ borderRadius: 0 }}>This gym account is suspended by G-TECH. Data is read-only until it is reactivated.</div>
           )}
           <main className="content" id="main">
-            {!admin && !s.gym ? <div className="card card-pad">You don&apos;t have access to any gym yet.</div> : <div key={s.gym?.id ?? "platform"}>{children}</div>}
+            {!admin && !s.gym ? <div className="card card-pad">You don&apos;t have access to any gym yet.</div> : locked ? <PlanLocked feature={locked.feature} requires={locked.requires} /> : <div key={s.gym?.id ?? "platform"}>{children}</div>}
           </main>
           {!admin && s.gym && <BottomNav onMore={() => setOpen(true)} />}
         </div>
@@ -238,6 +252,7 @@ function GlobalSearch() {
 
 function UserMenu() {
   const s = useStore();
+  const { has } = usePlan();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -261,7 +276,7 @@ function UserMenu() {
             <div className="xs muted">{s.user.email}</div>
           </div>
           <div className="divider" />
-          {s.myGyms.length > 1 &&
+          {has("multiGym") && s.myGyms.length > 1 &&
             s.myGyms.map((g) => (
               <button key={g.gym.id} role="menuitem" onClick={() => { s.switchGym(g.gym.id); setOpen(false); }}>
                 <Building2 size={15} /> {g.gym.name} {g.gym.id === s.gym?.id && <span className="badge b-brand" style={{ marginLeft: "auto" }}>Current</span>}

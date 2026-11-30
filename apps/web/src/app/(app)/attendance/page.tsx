@@ -11,13 +11,18 @@ import { verifyQrToken } from "@/lib/qr";
 import { attendanceByHour, downloadCsv } from "@/lib/selectors";
 import { useGym } from "@/lib/store";
 import { memberHref } from "@/lib/routes";
+import { usePlan } from "@/lib/plan-context";
+import { PlanInlineLock } from "@/components/PlanGate";
 
 type Result = { ok: boolean; title: string; detail: string } | null;
 
 export default function AttendancePage() {
   const { tenant, gym, snapshotList, snapshots, today, run, can, db } = useGym();
   const toast = useToast();
-  const [mode, setMode] = useState<"manual" | "qr">("qr");
+  const { has } = usePlan();
+  const planQr = has("qrCheckin");
+  const [modeRaw, setMode] = useState<"manual" | "qr">("qr");
+  const mode = planQr ? modeRaw : "manual";
   const [memberId, setMemberId] = useState<string | null>(null);
   const [token, setToken] = useState("");
   const [result, setResult] = useState<Result>(null);
@@ -102,7 +107,11 @@ export default function AttendancePage() {
           </div>
           {can("attendance:checkin") ? (
             <>
-              <Tabs value={mode} onChange={(m) => { setMode(m); setResult(null); }} tabs={[{ id: "qr", label: "QR scan" }, { id: "manual", label: "Manual" }]} />
+              {planQr ? (
+                <Tabs value={mode} onChange={(m) => { setMode(m); setResult(null); }} tabs={[{ id: "qr", label: "QR scan" }, { id: "manual", label: "Manual" }]} />
+              ) : (
+                <div style={{ marginBottom: 14 }}><PlanInlineLock feature="QR scan check-in" requires="qrCheckin" /></div>
+              )}
               {result && (
                 <div className={result.ok ? "form-info" : "form-error"} style={result.ok ? { background: "var(--good-bg)", color: "var(--good)", marginBottom: 14 } : { marginBottom: 14 }} role="status">
                   {result.ok ? <CheckCircle2 size={18} style={{ flex: "none" }} /> : <XCircle size={18} style={{ flex: "none" }} />}

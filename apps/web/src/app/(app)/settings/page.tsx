@@ -2,6 +2,9 @@
 import { Building2, MapPin, RotateCcw, Trash2, UserPlus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Avatar, Badge, Field, NoAccess, PageHeader, Switch, useToast } from "@/components/ui";
+import { PlanInlineLock } from "@/components/PlanGate";
+import { usePlan } from "@/lib/plan-context";
+import type { PlanFeatures } from "@/lib/plans";
 import { formatDate } from "@/lib/dates";
 import { DomainError, formatPhone, memberLimitFor, normalizePhone, stageLabel, uid } from "@/lib/domain";
 import { formatMoney } from "@/lib/money";
@@ -13,11 +16,13 @@ const CURRENCIES: Currency[] = ["INR", "AED", "USD", "GBP"];
 const STAGES = [14, 7, 3, 1, 0, -3, -7];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-function Section({ id, title, subtitle, children }: { id?: string; title: string; subtitle?: string; children: ReactNode }) {
+function Section({ id, title, subtitle, children, feature }: { id?: string; title: string; subtitle?: string; children: ReactNode; feature?: keyof PlanFeatures }) {
+  const { has } = usePlan();
+  const locked = feature && !has(feature);
   return (
     <section id={id} className="card section" style={{ scrollMarginTop: 80 }}>
       <div className="card-head"><div><h2>{title}</h2>{subtitle && <div className="sub">{subtitle}</div>}</div></div>
-      <div className="card-body">{children}</div>
+      <div className="card-body">{locked ? <PlanInlineLock feature={title} requires={feature} /> : children}</div>
     </section>
   );
 }
@@ -154,7 +159,7 @@ export default function SettingsPage() {
         <button className="btn btn-primary mt-16" onClick={() => save("membership rules", (d) => { const x = g(d).settings; Object.assign(x, { graceDays: rules.graceDays, checkInWindowMinutes: rules.checkInWindowMinutes, phoneUniqueness: rules.phoneUniqueness, allowGraceCheckIn: rules.allowGraceCheckIn }); })}>Save rules</button>
       </Section>
 
-      <Section id="reminders" title="Expiry reminders" subtitle="Sent by the server scheduler, in the gym's timezone">
+      <Section id="reminders" feature="reminders" title="Expiry reminders" subtitle="Sent by the server scheduler, in the gym's timezone">
         <div className="label">Send reminders</div>
         <div className="wrap-gap mt-8">
           {STAGES.map((s) => (
@@ -192,7 +197,7 @@ export default function SettingsPage() {
         <button className="btn btn-primary mt-16" onClick={() => save("reminder settings", (d) => { g(d).notificationPrefs = { ...prefs, channels: { ...prefs.channels, whatsapp: false } }; })}>Save reminders</button>
       </Section>
 
-      <Section title="Staff & roles" subtitle="Owners can manage everything; staff can register, collect payments and check members in.">
+      <Section feature="staffRoles" title="Staff & roles" subtitle="Owners can manage everything; staff can register, collect payments and check members in.">
         <div className="table-wrap">
           <table className="table">
             <thead><tr><th>Person</th><th>Role</th><th>Since</th><th></th></tr></thead>
@@ -222,7 +227,7 @@ export default function SettingsPage() {
         <p className="xs muted">In production an invite email with a sign-in link is sent; here access is granted immediately.</p>
       </Section>
 
-      <Section title="Branches" subtitle={multiBranch ? "Members can be assigned a home branch" : "Multiple branches are available on request — ask G-TECH to enable them"}>
+      <Section feature="multiGym" title="Branches" subtitle={multiBranch ? "Members can be assigned a home branch" : "Multiple branches are available on request — ask G-TECH to enable them"}>
         <div className="stack">
           {branches.map((b) => (
             <div key={b.id} className="row">
